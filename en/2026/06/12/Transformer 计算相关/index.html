@@ -1,0 +1,308 @@
+<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CS336 Notes 1: Transformer Calculations | damaoooo's blog</title><meta name="description" content="Transformer CalculationsIt is embarrassing that I should have learned this long ago, but it took the CS336 assignments for me to finally understand it.  This article assumes the reader already underst"><meta name="keywords" content="AI"><meta name="author" content="damaoooo"><meta name="copyright" content="damaoooo"><meta name="format-detection" content="telephone=no"><link rel="shortcut icon" href="/en/img/favicon.png"><link rel="canonical" href="http://yoursite.com/en/2026/06/12/Transformer%20%E8%AE%A1%E7%AE%97%E7%9B%B8%E5%85%B3/"><meta http-equiv="Cache-Control" content="no-transform"><meta http-equiv="Cache-Control" content="no-siteapp"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//fonts.googleapis.com" crossorigin="crossorigin"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><meta property="og:type" content="article"><meta property="og:title" content="CS336 Notes 1: Transformer Calculations"><meta property="og:url" content="http://yoursite.com/en/2026/06/12/Transformer%20%E8%AE%A1%E7%AE%97%E7%9B%B8%E5%85%B3/"><meta property="og:site_name" content="damaoooo's blog"><meta property="og:description" content="Transformer CalculationsIt is embarrassing that I should have learned this long ago, but it took the CS336 assignments for me to finally understand it.  This article assumes the reader already underst"><meta property="og:image" content="https://i.loli.net/2020/07/30/HAcfI3T9pYPWwxu.png"><meta property="article:published_time" content="2026-06-11T21:34:44.000Z"><meta property="article:modified_time" content="2026-06-12T02:19:24.996Z"><meta name="twitter:card" content="summary"><script>var activateDarkMode = function () {
+  document.documentElement.setAttribute('data-theme', 'dark')
+  if (document.querySelector('meta[name="theme-color"]') !== null) {
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#000')
+  }
+}
+var activateLightMode = function () {
+  document.documentElement.setAttribute('data-theme', 'light')
+  if (document.querySelector('meta[name="theme-color"]') !== null) {
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#fff')
+  }
+}
+
+var getCookies = function (name) {
+  const value = `; ${document.cookie}`
+  const parts = value.split(`; ${name}=`)
+  if (parts.length === 2) return parts.pop().split(';').shift()
+}
+
+var autoChangeMode = 'true'
+var t = getCookies('theme')
+if (autoChangeMode === '1') {
+  var isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches
+  var isLightMode = window.matchMedia('(prefers-color-scheme: light)').matches
+  var isNotSpecified = window.matchMedia('(prefers-color-scheme: no-preference)').matches
+  var hasNoSupport = !isDarkMode && !isLightMode && !isNotSpecified
+
+  if (t === undefined) {
+    if (isLightMode) activateLightMode()
+    else if (isDarkMode) activateDarkMode()
+    else if (isNotSpecified || hasNoSupport) {
+      console.log('You specified no preference for a color scheme or your browser does not support it. I Schedule dark mode during night time.')
+      var now = new Date()
+      var hour = now.getHours()
+      var isNight = hour <= 6 || hour >= 18
+      isNight ? activateDarkMode() : activateLightMode()
+    }
+    window.matchMedia('(prefers-color-scheme: dark)').addListener(function (e) {
+      if (Cookies.get('theme') === undefined) {
+        e.matches ? activateDarkMode() : activateLightMode()
+      }
+    })
+  } else if (t === 'light') activateLightMode()
+  else activateDarkMode()
+} else if (autoChangeMode === '2') {
+  now = new Date()
+  hour = now.getHours()
+  isNight = hour <= 6 || hour >= 18
+  if (t === undefined) isNight ? activateDarkMode() : activateLightMode()
+  else if (t === 'light') activateLightMode()
+  else activateDarkMode()
+} else {
+  if (t === 'dark') activateDarkMode()
+  else if (t === 'light') activateLightMode()
+}</script><link rel="stylesheet" href="/en/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@latest/dist/jquery.fancybox.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Titillium+Web&amp;display=swap"><script>var GLOBAL_CONFIG = { 
+  root: '/en/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  noticeOutdate: undefined,
+  copy: {
+    success: 'Copy successfully',
+    error: 'Copy error',
+    noSupport: 'The browser does not support'
+  },
+  bookmark: {
+    message_prev: 'Press',
+    message_next: 'to bookmark this page'
+  },
+  runtime_unit: 'days',
+  runtime: false,
+  copyright: undefined,
+  ClickShowText: undefined,
+  medium_zoom: false,
+  fancybox: true,
+  Snackbar: {"bookmark":{"message_prev":"Press","message_next":"to bookmark this page"},"chs_to_cht":"Traditional Chinese Activated Manually","cht_to_chs":"Simplified Chinese Activated Manually","day_to_night":"Dark Mode Activated Manually","night_to_day":"Light Mode Activated Manually","bgLight":"#49b1f5","bgDark":"#121212","position":"top-right"},
+  justifiedGallery: {
+    js: 'https://cdn.jsdelivr.net/npm/justifiedGallery/dist/js/jquery.justifiedGallery.min.js',
+    css: 'https://cdn.jsdelivr.net/npm/justifiedGallery/dist/css/justifiedGallery.min.css'
+  },
+  baiduPush: false,
+  highlightCopy: true,
+  highlightLang: true,
+  isPhotoFigcaption: false,
+  islazyload: true,
+  isanchor: false    
+}</script><script id="config_change">var GLOBAL_CONFIG_SITE = { 
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isSidebar: true,
+  postUpdate: '2026-06-12 05:19:24'
+}</script><noscript><style>
+#nav {
+  opacity: 1
+}
+.justified-gallery img {
+  opacity: 1
+}
+</style></noscript><link rel="stylesheet" href="/css/font.css"><meta name="generator" content="Hexo 5.0.0"></head><body><div id="mobile-sidebar"><div id="menu_mask"></div><div id="mobile-sidebar-menus"><div class="mobile_author_icon"><img class="avatar-img" data-lazy-src="https://i.loli.net/2020/07/30/shRu65oYXAlyOwp.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="mobile_post_data"><div class="mobile_data_item is-center"><div class="mobile_data_link"><a href="/en/archives/"><div class="headline">Articles</div><div class="length_num">47</div></a></div></div><div class="mobile_data_item is-center">      <div class="mobile_data_link"><a href="/en/tags/"><div class="headline">Tags</div><div class="length_num">20</div></a></div></div></div><hr/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/en/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/en/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/en/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="javascript:void(0);"><i class="fa-fw fas fa-list"></i><span> Lists</span><i class="fas fa-chevron-down expand"></i></a><ul class="menus_item_child"><li><a class="site-page" href="/en/music/"><i class="fa-fw fas fa-music"></i><span> Music</span></a></li><li><a class="site-page" href="/en/movies/"><i class="fa-fw fas fa-video"></i><span> Movies</span></a></li><li><a class="site-page" href="/en/books/"><i class="fa-fw fas fa-book"></i><span> Books</span></a></li><li><a class="site-page" href="/en/bangumi/"><i class="fa-fw fas fa-film"></i><span> Anime</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/en/link/"><i class="fa-fw fas fa-link"></i><span> Friends</span></a></div><div class="menus_item"><a class="site-page" href="/en/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div></div></div></div><div id="body-wrap"><div id="sidebar"><i class="fas fa-arrow-right on" id="toggle-sidebar"></i><div class="sidebar-toc"><div class="sidebar-toc__title">Catalog</div><div class="sidebar-toc__progress"><span class="progress-notice">You've read</span><span class="progress-num">0</span><span class="progress-percentage">%</span><div class="sidebar-toc__progress-bar">     </div></div><div class="sidebar-toc__content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#Transformer-Calculations"><span class="toc-number">1.</span> <span class="toc-text">Transformer Calculations</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#Calculating-parameter-counts"><span class="toc-number">1.1.</span> <span class="toc-text">Calculating parameter counts</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Transformer-Block"><span class="toc-number">1.1.1.</span> <span class="toc-text">Transformer Block</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#RMSNorm"><span class="toc-number">1.1.1.1.</span> <span class="toc-text">RMSNorm</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#MHA"><span class="toc-number">1.1.1.2.</span> <span class="toc-text">MHA</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#FFN"><span class="toc-number">1.1.1.3.</span> <span class="toc-text">FFN</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Embedding-Readout-Layer"><span class="toc-number">1.1.2.</span> <span class="toc-text">Embedding + Readout Layer</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#AdamW-parameter-count"><span class="toc-number">1.1.3.</span> <span class="toc-text">AdamW parameter count</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Activation-count-trade-speed-for-GPU-memory"><span class="toc-number">1.1.4.</span> <span class="toc-text">Activation count (trade speed for GPU memory)</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#RMSNorm-1"><span class="toc-number">1.1.4.1.</span> <span class="toc-text">RMSNorm</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#MHA-1"><span class="toc-number">1.1.4.2.</span> <span class="toc-text">MHA</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#FFN-1"><span class="toc-number">1.1.4.3.</span> <span class="toc-text">FFN</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Others"><span class="toc-number">1.1.5.</span> <span class="toc-text">Others</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Calculating-FLOPs"><span class="toc-number">1.2.</span> <span class="toc-text">Calculating FLOPs</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#RMSNorm-2"><span class="toc-number">1.2.0.1.</span> <span class="toc-text">RMSNorm</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#MHA-2"><span class="toc-number">1.2.0.2.</span> <span class="toc-text">MHA</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#FFN-2"><span class="toc-number">1.2.0.3.</span> <span class="toc-text">FFN</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Backpropagation"><span class="toc-number">1.2.1.</span> <span class="toc-text">Backpropagation</span></a></li></ol></li></ol></li></ol></div></div></div><header class="post-bg" id="page-header" style="background-image: url(https://i.loli.net/2020/07/30/HAcfI3T9pYPWwxu.png)"><nav id="nav"><span class="pull-left" id="blog_name"><a class="blog_title" id="site-name" href="/en/">damaoooo's blog</a></span><span class="pull-right menus"><a class="site-page language-switch" href="/2026/06/12/Transformer 计算相关/" hreflang="zh-CN" lang="zh-CN">中文</a><div class="menus_items"><div class="menus_item"><a class="site-page" href="/en/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/en/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/en/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="javascript:void(0);"><i class="fa-fw fas fa-list"></i><span> Lists</span><i class="fas fa-chevron-down expand"></i></a><ul class="menus_item_child"><li><a class="site-page" href="/en/music/"><i class="fa-fw fas fa-music"></i><span> Music</span></a></li><li><a class="site-page" href="/en/movies/"><i class="fa-fw fas fa-video"></i><span> Movies</span></a></li><li><a class="site-page" href="/en/books/"><i class="fa-fw fas fa-book"></i><span> Books</span></a></li><li><a class="site-page" href="/en/bangumi/"><i class="fa-fw fas fa-film"></i><span> Anime</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/en/link/"><i class="fa-fw fas fa-link"></i><span> Friends</span></a></div><div class="menus_item"><a class="site-page" href="/en/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div></div><span class="toggle-menu close"><a class="site-page"><i class="fas fa-bars fa-fw"></i></a></span></span></nav><div id="post-info"><div id="post-title"><div class="posttitle">CS336 Notes 1: Transformer Calculations</div></div><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">Created</span><time class="post-meta-date-created" datetime="2026-06-11T21:34:44.000Z" title="Created 2026-06-12 00:34:44">2026-06-12</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">Updated</span><time class="post-meta-date-updated" datetime="2026-06-12T02:19:24.996Z" title="Updated 2026-06-12 05:19:24">2026-06-12</time></span></div><div class="meta-secondline"> <span class="post-meta-separator">|</span><span class="post-meta-pv-cv"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">Post View:</span><span id="busuanzi_value_page_pv"></span></span></div></div></div></header><main class="layout_post" id="content-inner"><article id="post"><div class="post-content" id="article-container"><h1 id="Transformer-Calculations"><a href="#Transformer-Calculations" class="headerlink" title="Transformer Calculations"></a>Transformer Calculations</h1><p>It is embarrassing that I should have learned this long ago, but it took the CS336 assignments for me to finally understand it.</p>
+<blockquote>
+<p>This article assumes the reader already understands the basic Transformer architecture and its fundamentals.</p>
+</blockquote>
+<h2 id="Calculating-parameter-counts"><a href="#Calculating-parameter-counts" class="headerlink" title="Calculating parameter counts"></a>Calculating parameter counts</h2><p>We will use the architecture from CS336 as an example.</p>
+<p><img src= "/en/img/loading.gif" data-lazy-src="https://images.damaoooo.com/2026/06/d8f752953b9f2e1af5bc11bd01a97817.png" alt="image-20260612025721858"></p>
+<p>An LLM looks large, but much of it is repetition of Transformer blocks. Each Transformer block has three main modules: Multi-Head Attention (MHA), Feed-Forward Network (FFN), and RMSNorm. We will calculate the parameter count starting with the Transformer block, then consider the other parts. First, some common abbreviations:</p>
+<p>$B$ = Batch size, $S$ = Seqence Length, $H = d$ = Hidden Layer Size, $V$ = Vocabulary size $d_{ff} = \frac{8}{3}H$</p>
+<h3 id="Transformer-Block"><a href="#Transformer-Block" class="headerlink" title="Transformer Block"></a>Transformer Block</h3><h4 id="RMSNorm"><a href="#RMSNorm" class="headerlink" title="RMSNorm"></a>RMSNorm</h4><p>First, the RMSNorm formula, where $X \in R^{1\times d} = {x_1, x_2, …, x_d}$ and $g \in R^{1\times d}$:<br>$$<br>RMSNorm(x_i) = \frac{x_i}{RMS(X)}g_i\<br>RMS(X) = \sqrt{\frac{\sum_{i=1}^{d}{x_i^2}}{d} + \epsilon}<br>$$<br>Thus one RMSNorm layer has $H$ parameters.</p>
+<h4 id="MHA"><a href="#MHA" class="headerlink" title="MHA"></a>MHA</h4><p>For MHA, given input X, we generally have $W_q, W_k, W_v, W_o \in R^{d \times d}$, giving $4H^2$ parameters. It is that simple.</p>
+<h4 id="FFN"><a href="#FFN" class="headerlink" title="FFN"></a>FFN</h4><p>SwiGLU FFNs are now commonly used. To match a traditional FFN, a SwiGLU FFN has intermediate size $d_{ff}= \frac{8}{3}d$, while a traditional FFN has $d_{ff} = 4d$. The parameter counts are therefore the same. For the traditional version:<br>$$<br>2 \times H \times 4H = 8H^2<br>$$<br>The SwiGLU FFN formula is:<br>$$<br>SwiGLUFFN(x) = W_3(SiLU(W_2X)\otimes (W_1X))<br>$$<br>Here $W_1 \in R^{d \times d_{ff}}$, $W_2 \in R^{d \times d_{ff}}$, $W_3 \in R^{d_{ff} \times d}$, so the total is:<br>$$<br>3 \times d \times d_{ff} = 3 \times d \times \frac{8}{3}d = 8d^2 = 8H^2<br>$$<br>A Transformer block contains 2 RMSNorms + 1 MHA + 1 FFN, giving:<br>$$<br>2\times H + 1\times 4H^2 + 1\times 8H^2 = 12H^2 + 2H<br>$$<br>Suppose there are $L$ Transformer blocks. Their parameter count is:<br>$$<br>L(12H^2 + 2H) = 2L(6H^2 + H)<br>$$</p>
+<h3 id="Embedding-Readout-Layer"><a href="#Embedding-Readout-Layer" class="headerlink" title="Embedding + Readout Layer"></a>Embedding + Readout Layer</h3><p>These are two large matrices with opposite shapes, $W \in R^{V \times d}$, so together they have $2VH$ parameters.</p>
+<p>Adding the H parameters of the final standalone RMSNorm, we have:<br>$$<br>2VH + 2L(6H^2 + H) + H<br>$$<br>So for storage, the parameter count depends only on $V, H, L$. Let us take GPT-3—the root of all evil—as an example. It is said to have 175B parameters, with the following configuration:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Number</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>L</td>
+<td>96</td>
+</tr>
+<tr>
+<td>H</td>
+<td>12288</td>
+</tr>
+<tr>
+<td>V</td>
+<td>50257</td>
+</tr>
+<tr>
+<td>S</td>
+<td>2048</td>
+</tr>
+<tr>
+<td>A</td>
+<td>96</td>
+</tr>
+</tbody></table>
+<p>Now calculate the total parameters:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&gt;&gt;&gt; </span>L = <span class="number">96</span></span><br><span class="line"><span class="meta">&gt;&gt;&gt; </span>H = <span class="number">12288</span></span><br><span class="line"><span class="meta">&gt;&gt;&gt; </span>V = <span class="number">50257</span></span><br><span class="line"><span class="meta">&gt;&gt;&gt; </span>P = <span class="number">2</span> * V * H + <span class="number">2</span> * L * (<span class="number">6</span> * H**<span class="number">2</span> + H) + H</span><br><span class="line"><span class="meta">&gt;&gt;&gt; </span>P</span><br><span class="line"><span class="number">175183663104</span></span><br></pre></td></tr></table></figure>
+
+<p>175B, reasonable enough. How much disk space does that take? Stored in bf16, each parameter takes 16 bits, or 2 bytes:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&gt;&gt;&gt; </span>P * <span class="number">2</span> / <span class="number">1024</span>**<span class="number">3</span></span><br><span class="line"><span class="number">326.3050003051758</span></span><br></pre></td></tr></table></figure>
+
+<p>326.3 GB—not bad, you can take it away on one SSD. But that is only for inference. What about training?</p>
+<h3 id="AdamW-parameter-count"><a href="#AdamW-parameter-count" class="headerlink" title="AdamW parameter count"></a>AdamW parameter count</h3><p>First, the gradient for each parameter takes the same amount of space.</p>
+<p>Now look at the AdamW formula:</p>
+<p><img src= "/en/img/loading.gif" data-lazy-src="https://images.damaoooo.com/2026/06/c1048239929278c834bb1f9fbfc25982.png" alt="image-20260612033347091"></p>
+<p>There we go: $m$ and $v$ are each the size of the parameters, recording each parameter’s first and second moments, so the extra parameter count here is $3P$. But that is not all: to compute gradients, we also have to save the forward values.</p>
+<h3 id="Activation-count-trade-speed-for-GPU-memory"><a href="#Activation-count-trade-speed-for-GPU-memory" class="headerlink" title="Activation count (trade speed for GPU memory)"></a>Activation count (trade speed for GPU memory)</h3><p>If GPU memory is really insufficient, these can be omitted, but I usually do not enable gradient checkpointing: it is too slow. Backpropagation needs each layer’s input; perhaps this explanation will make it clearer:<br>$$<br>Y = W_2\sigma(XW_1)<br>$$<br>This is a typical two-layer neural network. Taking the derivative with respect to $W_2$ gives:<br>$$<br>\frac{\partial Loss}{\partial W_2} = \frac{\partial Loss}{\partial Y}\frac{\partial Y}{\partial W_2} =  [\sigma(XW_1)]^T \frac{\partial Loss}{\partial Y}<br>$$<br>See? The <strong>input</strong> needs to be saved. You can skip saving it and calculate it again, but computation is more expensive than storage, so we need to count each layer’s results.</p>
+<h4 id="RMSNorm-1"><a href="#RMSNorm-1" class="headerlink" title="RMSNorm"></a>RMSNorm</h4><p>From the formula above, the <strong>input</strong> to RMSNorm is BSH. Both inputs have this size, so it is $2BSH$.</p>
+<h4 id="MHA-1"><a href="#MHA-1" class="headerlink" title="MHA"></a>MHA</h4><p>Here is the MHA formula, which I am sure everyone knows by heart:<br>$$<br>MHA(X) = softmax(\frac{QK^T}{\sqrt{d}})V<br>$$</p>
+<p>In MHA, the QKVO matrix inputs are used in computation. Their own input is X, but the results must also be inputs to subsequent computations, giving $4BSH$. Then the result of $QK^T$ is the input to softmax, sized $BAS^2$, where A is the number of attention heads. The softmax result is multiplied by $V$, so that input is also $BAS^2$.</p>
+<p>Thus MHA activations are:<br>$$<br>4BHS + 2BAS^2<br>$$</p>
+<h4 id="FFN-1"><a href="#FFN-1" class="headerlink" title="FFN"></a>FFN</h4><p>SwiGLU produces more activations than a traditional FFN. From the formula and example above, we need to save $W_1X, W_2X$ for the next computation, giving $2 \times BSd_{ff}$. The SiLU result is input to the next elementwise multiplication, so it is also $BSd_{ff}$. In total this is $3BSd_{ff} = 8BSH$. The output is $BSH$, passed straight to the next normalization layer.</p>
+<p>Thus the activations for one Transformer block are:<br>$$<br>2BSH + 4BSH + 2BAS^2 + 8BSH = 14BSH + 2BAS^2<br>$$</p>
+<h3 id="Others"><a href="#Others" class="headerlink" title="Others"></a>Others</h3><p>The final RMSNorm is $BSH$, the readout input is $BSH$, and if the readout also computes a loss, that input is $BSV$.</p>
+<p>So total activations are:<br>$$<br>Activation = \underbrace{2BSH}<em>{\text{Last RMS + Readout}}<br>+<br>\underbrace{BSV}</em>{\text{Loss Function}}<br>+<br>\underbrace{L\left(<br>    14BSH<br>    +<br>    2BAS^2<br>\right)}_{\text{all Transformer layers}}<br>$$<br>Training therefore requires GPU memory of:<br>$$<br>\underbrace{P}_\text{Model} + \underbrace{P}_\text{Gradient} + \underbrace{2P}_\text{AdamW} + Activation<br>$$<br>Continuing with GPT-3, the two extra parameters above now come in handy! Suppose we train with a batch of 1:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&gt;&gt;&gt; </span>S = <span class="number">2048</span></span><br><span class="line"><span class="meta">&gt;&gt;&gt; </span>A = <span class="number">96</span></span><br><span class="line"><span class="meta">&gt;&gt;&gt; </span>B = <span class="number">1</span></span><br><span class="line"><span class="meta">&gt;&gt;&gt; </span>activation = <span class="number">2</span> * B * S * H + B * S * V + L * (<span class="number">14</span> * B * S * H + <span class="number">2</span> * B * A * S ** <span class="number">2</span>)</span><br></pre></td></tr></table></figure>
+
+<p>If we use bf16, the optimizer is FP32, and it also stores an FP32 copy of P for high-precision optimization, the GPU memory required is:<br>$$<br>\underbrace{2P}_\text{Model, BF16} + \underbrace{3\times4P}_\text{optimizer FP32} + \underbrace{2P}_\text{Gradient BF16} +  \underbrace{2\times Activation}_\text{BF16} = 2817.73GB<br>$$<br>We set B in the batch-dependent activations to 1; that value scales linearly with batch size and is 207.3 GB. That makes 2.8 TB of GPU memory in total. Jensen’s A100 has 80 GB, with eight cards per machine, so:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">(<span class="number">16</span>*P + <span class="number">2</span>*activation) / <span class="number">1024</span> ** <span class="number">3</span> / (<span class="number">80</span>*<span class="number">8</span>)</span><br><span class="line"><span class="number">4.402696043252945</span></span><br></pre></td></tr></table></figure>
+
+<p>It takes five machines to run, making <a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/626202865">pipeline parallelism</a> unavoidable. The official training run used B = 1536; no wonder it consumed over ten thousand V100s.</p>
+<blockquote>
+<p>Now that the V100 is increasingly obsolete, I wonder whether, like the swallows of old aristocratic halls, it might fly into ordinary homes. After endless AI exploitation, could the noble V100 that nurtured ChatGPT’s early form be sold affordably and enjoy its retirement in the homelabs of us hardware scavengers?</p>
+</blockquote>
+<h2 id="Calculating-FLOPs"><a href="#Calculating-FLOPs" class="headerlink" title="Calculating FLOPs"></a>Calculating FLOPs</h2><p>As everyone knows, parameter count is not the same as computation, so we also need to calculate the latter.</p>
+<p>A small fact: many LLM operations are matrix multiplications. For $A \in R^{M \times N}, B \in R^{N \times K}, C = AB$, each element of $C \in R^{M \times K}$ is obtained by multiplying a row of A by a column of B and summing. Each element therefore takes K multiplications and K-1 additions, roughly 2K operations. The matrix multiplication therefore takes:<br>$$<br>2MNK<br>$$<br>With that, let us calculate the forward computation, setting $N = B \times S$.</p>
+<h4 id="RMSNorm-2"><a href="#RMSNorm-2" class="headerlink" title="RMSNorm"></a>RMSNorm</h4><p>This is mainly an [N, H] x [H] elementwise multiplication, taking $NH$ operations. It is not much and will be omitted below. Softmax is similar: GEMV-level, with too low a compute-to-memory ratio, bottlenecked by GPU memory.</p>
+<h4 id="MHA-2"><a href="#MHA-2" class="headerlink" title="MHA"></a>MHA</h4><p>The four QKVO projections give $4 \times 2 \times NH^2 = 8NH^2$.</p>
+<p>$QK^T$ is [N, H] x [H, N] = [N, N], costing $2HN^2$. $Score \times V$ is [N, N] x [N, H] = [N, H], also costing $2HN^2$, for a total of $4HN^2$.</p>
+<p>Adding them together:<br>$$<br>4HN^2 + 8NH^2<br>$$</p>
+<h4 id="FFN-2"><a href="#FFN-2" class="headerlink" title="FFN"></a>FFN</h4><p>We again use SwiGLU as the example; the traditional version can also be calculated using the method above.</p>
+<p>Two [N, H] x [H, d_ff] = [N, d_ff] operations cost $2 \times 2NHd_{ff}$, and mapping back to d with [N, d_ff] x [d_ff, H] = [N, H] costs $2NHd_{ff}$. In total:<br>$$<br>6NHd_{ff} = 6NH \times \frac{8}{3}H = 16NH^2<br>$$<br>Thus a Transformer block costs:<br>$$<br>24NH^2 + 4HN^2 = 2N(12H^2 + 2HN)<br>$$<br>Above, the parameter count of one layer was:<br>$$<br>P_0 = 12H^2 + 2H<br>$$<br>Scaling proportionally, a model with $P$ parameters takes approximately $2NP$ operations for the forward pass. Since $N = BS$, one token takes about $2P$ operations.</p>
+<h3 id="Backpropagation"><a href="#Backpropagation" class="headerlink" title="Backpropagation"></a>Backpropagation</h3><p>This is essentially backpropagation through matrix multiplication. For a linear layer we must calculate two gradients, and all the computation above was matrix multiplication.</p>
+<ol>
+<li>The gradient of W itself $\nabla W = X^T \nabla Y$</li>
+<li>The gradient of X, passed along$\nabla X = \nabla Y W^T$</li>
+</ol>
+<p>So it takes twice the forward computation.</p>
+<p>We can therefore roughly say training FLOPs = 3 times forward FLOPs.</p>
+<p>Forward FLOPs are approximately 2N times the parameter count; training one token takes 6P operations.</p>
+<blockquote>
+<p>This feels easier than deriving activations.</p>
+</blockquote>
+<p>Continuing with GPT-3, how long would training take? Since we do not know how many batches were used, let us estimate with the 6P rule. Looking it up, it used 300B tokens, so:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&gt;&gt;&gt; </span><span class="number">300e9</span> * <span class="number">6</span> * P</span><br><span class="line"><span class="number">3.153305935872e+23</span></span><br></pre></td></tr></table></figure>
+
+<p>An A100 provides 312 TFLOPS in BF16, so one A100 would need:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&gt;&gt;&gt; </span><span class="number">300e9</span> * <span class="number">6</span> * P / <span class="number">312e12</span> / <span class="number">3600</span> / <span class="number">24</span></span><br><span class="line"><span class="number">11697.627076923076</span></span><br></pre></td></tr></table></figure>
+
+<p>Over ten thousand days; a human life is only thirty-odd thousand days. What if we use nine clusters of eight GPUs, ignoring communication latency and so on?</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="number">300e9</span> * <span class="number">6</span> * P / (<span class="number">312e12</span> * <span class="number">72</span>) / <span class="number">3600</span> / <span class="number">24</span></span><br><span class="line"><span class="number">162.46704273504272</span></span><br></pre></td></tr></table></figure>
+
+<p>What if we throw the current strongest GB200 NVL72 rack at it, 72 clusters totaling about 180 PFLOPS?</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="number">300e9</span> * <span class="number">6</span> * P / (<span class="number">180e15</span>) / <span class="number">3600</span> / <span class="number">24</span></span><br><span class="line"><span class="number">20.275886933333332</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>That is an eightfold speedup. The A100 launched in 2020 and the B200 in 2024, so in four years Jensen has truly increased AI performance eightfold, or 20% over the previous year each year. I wonder whether readers consider that incremental progress or something else.</p>
+</blockquote>
+</div><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta">Author: </span><span class="post-copyright-info"><a href="mailto:undefined">damaoooo</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta">Link: </span><span class="post-copyright-info"><a href="http://yoursite.com/en/2026/06/12/Transformer%20%E8%AE%A1%E7%AE%97%E7%9B%B8%E5%85%B3/">http://yoursite.com/en/2026/06/12/Transformer%20%E8%AE%A1%E7%AE%97%E7%9B%B8%E5%85%B3/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta">Copyright Notice: </span><span class="post-copyright-info">All articles in this blog are licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> unless stating additionally.</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/en/tags/AI/">AI</a></div><div class="post_share"><div class="social-share" data-image="https://i.loli.net/2020/07/30/HAcfI3T9pYPWwxu.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/social-share.js/dist/css/share.min.css"><script src="https://cdn.jsdelivr.net/npm/social-share.js/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/en/2026/09/16/%E4%B8%8A%E6%B5%B7%E7%A7%9F%E6%88%BF%E8%AE%B0%E5%BD%95/"><img class="prev-cover" data-lazy-src="https://img2.woyaogexing.com/2020/07/30/9bc6cd92f7f649a19a6efd982ce4b413!400x400.webp" onerror="onerror=null;src='/en/img/404.jpg'"><div class="pagination-info"><div class="label">Previous Post</div><div class="prev_info">Renting an Apartment for My Shanghai Internship</div></div></a></div><div class="next-post pull-right"><a href="/en/2025/07/03/%E9%80%9A%E8%BF%87KVM%20%E5%AE%89%E8%A3%85%E9%BB%91%E7%BE%A4%E6%99%96%E5%B9%B6%E8%8E%B7%E5%8F%96%E7%8B%AC%E7%AB%8BIP/"><img class="next-cover" data-lazy-src="https://static.runoob.com/images/mix/code-wallpaper-22.jpg" onerror="onerror=null;src='/en/img/404.jpg'"><div class="pagination-info"><div class="label">Next Post</div><div class="next_info">Install a Xpenology NAS on KVM with Its Own IP Address</div></div></a></div></nav><div class="relatedPosts"><div class="relatedPosts_headline"><i class="fas fa-thumbs-up fa-fw"></i><span> Related Articles</span></div><div class="relatedPosts_list"><div class="relatedPosts_item"><a href="/en/2026/11/29/AI 集权/" title="AI Centralization"><img class="relatedPosts_cover" data-lazy-src="https://static.runoob.com/images/mix/code-wallpaper-18.png"><div class="relatedPosts_main is-center"><div class="relatedPosts_date"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="relatedPosts_title">AI Centralization</div></div></a></div></div></div></article></main><footer id="footer" style="background-image: url(https://i.loli.net/2020/07/30/HAcfI3T9pYPWwxu.png)" data-type="photo"><div id="footer-wrap"><div class="copyright">&copy;2019 - 2026 By damaoooo</div><div class="framework-info"><span>Framework </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>Theme </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div><div class="footer_custom_text">欢迎经常来康康~</div></div></footer></div><section id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="Read Mode"><i class="fas fa-book-open"></i></button><button id="font_plus" type="button" title="Increase Font Size"><i class="fas fa-plus"></i></button><button id="font_minus" type="button" title="Decrease Font Size"><i class="fas fa-minus"></i></button><button id="darkmode" type="button" title="Switch Between Light And Dark Mode"><i class="fas fa-adjust"></i></button></div><div id="rightside-config-show"><button id="rightside_config" type="button" title="Setting"><i class="fas fa-cog"></i></button><button class="close" id="mobile-toc-button" type="button" title="Table Of Contents"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="Back To Top"><i class="fas fa-arrow-up"></i></button></div></section><div><script src="https://cdn.jsdelivr.net/npm/jquery@latest/dist/jquery.min.js"></script><script src="/en/js/utils.js"></script><script src="/en/js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@latest/dist/jquery.fancybox.min.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module" defer></script><script src="https://cdn.jsdelivr.net/npm/vanilla-lazyload/dist/lazyload.iife.min.js" async></script><script src="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.js"></script><div class="js-pjax"><script>if (!window.MathJax) {
+  window.MathJax = {
+    loader: {
+      source: {
+        '[tex]/amsCd': '[tex]/amscd'
+      }
+    },
+    tex: {
+      inlineMath: [ ['$','$'], ["\\(","\\)"]],
+      tags: 'ams'
+    },
+    options: {
+      renderActions: {
+        findScript: [10, doc => {
+          for (const node of document.querySelectorAll('script[type^="math/tex"]')) {
+            const display = !!node.type.match(/; *mode=display/)
+            const math = new doc.options.MathItem(node.textContent, doc.inputJax[0], display)
+            const text = document.createTextNode('')
+            node.parentNode.replaceChild(text, node)
+            math.start = {node: text, delim: '', n: 0}
+            math.end = {node: text, delim: '', n: 0}
+            doc.math.push(math)
+          }
+        }, '']
+      }
+    }
+  }
+  
+  var script = document.createElement('script')
+  script.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js'
+  script.id = 'MathJax-script'
+  script.async = true
+  document.head.appendChild(script)
+} else {
+  MathJax.startup.document.state(0)
+  MathJax.texReset()
+  MathJax.typeset()
+}</script><script>if (document.getElementsByClassName('mermaid').length) {
+  if (window.mermaidJsLoad) mermaid.init()
+  else {
+    $.getScript('https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js', function () {
+      window.mermaidJsLoad = true
+      mermaid.initialize({
+        theme: 'default',
+      })
+      true && mermaid.init()
+    })
+  }
+}</script><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css"> <script src="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js"></script> <script src="https://cdn.jsdelivr.net/npm/meting@1.2.0/dist/Meting.min.js"></script>
+<div class="aplayer" data-id="497592050" data-server="netease" data-type="playlist" data-fixed="true" data-autoplay="false" data-order="random" data-volume="0.55" data-theme="#49b1f5" data-preload="auto" > </div><script id="canvas_nest" defer="defer" color="0,0,0" opacity="0.7" zIndex="-1" count="99" mobile="false" src="/en/js/third-party/canvas-nest.js"></script><script src="/en/js/third-party/activate-power-mode.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+document.body.addEventListener('input', POWERMODE);
+</script><script src="/en/js/third-party/click_heart.js" async="async"></script><script src="https://cdn.jsdelivr.net/npm/pjax/pjax.min.js"></script><script>var pjax = new Pjax({
+  elements: 'a:not([target="_blank"])',
+  selectors: [
+    'title',
+    'meta[name=description]',
+    '#config_change',
+    '#body-wrap',
+    '#rightside-config-hide',
+    '#rightside-config-show',
+    '.js-pjax'
+  ],
+  cacheBust: false,
+})
+
+document.addEventListener('pjax:complete', function () {
+  refreshFn()
+
+  $('script[data-pjax]').each(function () {
+    $(this).parent().append($(this).remove())
+  })
+
+  GLOBAL_CONFIG.islazyload && lazyLoadInstance.update()
+
+  typeof chatBtnFn === 'function' && chatBtnFn()
+  typeof panguInit === 'function' && panguInit()
+
+  if (typeof gtag === 'function') {
+    gtag('config', '', {'page_path': window.location.pathname});
+  }
+
+  typeof loadMeting === 'function' && document.getElementsByClassName('aplayer').length && loadMeting()
+
+})
+
+document.addEventListener('pjax:send', function () {
+  if (window.aplayers) {
+    for (let i = 0; i < window.aplayers.length; i++) {
+      if (!window.aplayers[i].options.fixed) {
+        window.aplayers[i].destroy()
+      }
+    }
+  }
+
+  typeof typed === 'object' && typed.destroy()
+
+  $(window).off('scroll')
+
+  //reset readmode
+  $('body').hasClass('read-mode') && $('body').removeClass('read-mode')
+
+  //reset font-size
+  $('body').css('font-size') !== originFontSize && $('body').css('font-size', parseFloat(originFontSize))
+})</script></div><script src="/en/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"debug":false,"model":{"jsonPath":"/en/live2dw/assets/assets/hijiki.model.json"},"display":{"position":"right","width":150,"height":300},"mobile":{"show":true},"react":{"opacity":0.7},"log":false});</script></body></html>

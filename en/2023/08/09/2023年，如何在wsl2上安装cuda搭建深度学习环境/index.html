@@ -1,0 +1,245 @@
+<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Installing CUDA for Deep Learning on WSL2/Linux in 2023 | damaoooo's blog</title><meta name="description" content="It is 2023: if you have sudo access, stop installing CUDA manually.  A word of caution: WSL still has plenty of pitfalls. If you can use Linux, use Linux.  1. WSL2 + one GPUPrerequisites  Windows 11 N"><meta name="keywords" content="Linux"><meta name="author" content="damaoooo"><meta name="copyright" content="damaoooo"><meta name="format-detection" content="telephone=no"><link rel="shortcut icon" href="/en/img/favicon.png"><link rel="canonical" href="http://yoursite.com/en/2023/08/09/2023%E5%B9%B4%EF%BC%8C%E5%A6%82%E4%BD%95%E5%9C%A8wsl2%E4%B8%8A%E5%AE%89%E8%A3%85cuda%E6%90%AD%E5%BB%BA%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E7%8E%AF%E5%A2%83/"><meta http-equiv="Cache-Control" content="no-transform"><meta http-equiv="Cache-Control" content="no-siteapp"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//fonts.googleapis.com" crossorigin="crossorigin"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><meta property="og:type" content="article"><meta property="og:title" content="Installing CUDA for Deep Learning on WSL2/Linux in 2023"><meta property="og:url" content="http://yoursite.com/en/2023/08/09/2023%E5%B9%B4%EF%BC%8C%E5%A6%82%E4%BD%95%E5%9C%A8wsl2%E4%B8%8A%E5%AE%89%E8%A3%85cuda%E6%90%AD%E5%BB%BA%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E7%8E%AF%E5%A2%83/"><meta property="og:site_name" content="damaoooo's blog"><meta property="og:description" content="It is 2023: if you have sudo access, stop installing CUDA manually.  A word of caution: WSL still has plenty of pitfalls. If you can use Linux, use Linux.  1. WSL2 + one GPUPrerequisites  Windows 11 N"><meta property="og:image" content="https://img2.woyaogexing.com/2020/07/30/cd0326e40dd049e49e28fd958622947b!400x400.webp"><meta property="article:published_time" content="2023-08-09T13:16:44.000Z"><meta property="article:modified_time" content="2023-08-09T18:16:57.788Z"><meta name="twitter:card" content="summary"><script>var activateDarkMode = function () {
+  document.documentElement.setAttribute('data-theme', 'dark')
+  if (document.querySelector('meta[name="theme-color"]') !== null) {
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#000')
+  }
+}
+var activateLightMode = function () {
+  document.documentElement.setAttribute('data-theme', 'light')
+  if (document.querySelector('meta[name="theme-color"]') !== null) {
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#fff')
+  }
+}
+
+var getCookies = function (name) {
+  const value = `; ${document.cookie}`
+  const parts = value.split(`; ${name}=`)
+  if (parts.length === 2) return parts.pop().split(';').shift()
+}
+
+var autoChangeMode = 'true'
+var t = getCookies('theme')
+if (autoChangeMode === '1') {
+  var isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches
+  var isLightMode = window.matchMedia('(prefers-color-scheme: light)').matches
+  var isNotSpecified = window.matchMedia('(prefers-color-scheme: no-preference)').matches
+  var hasNoSupport = !isDarkMode && !isLightMode && !isNotSpecified
+
+  if (t === undefined) {
+    if (isLightMode) activateLightMode()
+    else if (isDarkMode) activateDarkMode()
+    else if (isNotSpecified || hasNoSupport) {
+      console.log('You specified no preference for a color scheme or your browser does not support it. I Schedule dark mode during night time.')
+      var now = new Date()
+      var hour = now.getHours()
+      var isNight = hour <= 6 || hour >= 18
+      isNight ? activateDarkMode() : activateLightMode()
+    }
+    window.matchMedia('(prefers-color-scheme: dark)').addListener(function (e) {
+      if (Cookies.get('theme') === undefined) {
+        e.matches ? activateDarkMode() : activateLightMode()
+      }
+    })
+  } else if (t === 'light') activateLightMode()
+  else activateDarkMode()
+} else if (autoChangeMode === '2') {
+  now = new Date()
+  hour = now.getHours()
+  isNight = hour <= 6 || hour >= 18
+  if (t === undefined) isNight ? activateDarkMode() : activateLightMode()
+  else if (t === 'light') activateLightMode()
+  else activateDarkMode()
+} else {
+  if (t === 'dark') activateDarkMode()
+  else if (t === 'light') activateLightMode()
+}</script><link rel="stylesheet" href="/en/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@latest/dist/jquery.fancybox.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Titillium+Web&amp;display=swap"><script>var GLOBAL_CONFIG = { 
+  root: '/en/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  noticeOutdate: undefined,
+  copy: {
+    success: 'Copy successfully',
+    error: 'Copy error',
+    noSupport: 'The browser does not support'
+  },
+  bookmark: {
+    message_prev: 'Press',
+    message_next: 'to bookmark this page'
+  },
+  runtime_unit: 'days',
+  runtime: false,
+  copyright: undefined,
+  ClickShowText: undefined,
+  medium_zoom: false,
+  fancybox: true,
+  Snackbar: {"bookmark":{"message_prev":"Press","message_next":"to bookmark this page"},"chs_to_cht":"Traditional Chinese Activated Manually","cht_to_chs":"Simplified Chinese Activated Manually","day_to_night":"Dark Mode Activated Manually","night_to_day":"Light Mode Activated Manually","bgLight":"#49b1f5","bgDark":"#121212","position":"top-right"},
+  justifiedGallery: {
+    js: 'https://cdn.jsdelivr.net/npm/justifiedGallery/dist/js/jquery.justifiedGallery.min.js',
+    css: 'https://cdn.jsdelivr.net/npm/justifiedGallery/dist/css/justifiedGallery.min.css'
+  },
+  baiduPush: false,
+  highlightCopy: true,
+  highlightLang: true,
+  isPhotoFigcaption: false,
+  islazyload: true,
+  isanchor: false    
+}</script><script id="config_change">var GLOBAL_CONFIG_SITE = { 
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isSidebar: true,
+  postUpdate: '2023-08-09 21:16:57'
+}</script><noscript><style>
+#nav {
+  opacity: 1
+}
+.justified-gallery img {
+  opacity: 1
+}
+</style></noscript><link rel="stylesheet" href="/css/font.css"><meta name="generator" content="Hexo 5.0.0"></head><body><div id="mobile-sidebar"><div id="menu_mask"></div><div id="mobile-sidebar-menus"><div class="mobile_author_icon"><img class="avatar-img" data-lazy-src="https://i.loli.net/2020/07/30/shRu65oYXAlyOwp.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="mobile_post_data"><div class="mobile_data_item is-center"><div class="mobile_data_link"><a href="/en/archives/"><div class="headline">Articles</div><div class="length_num">47</div></a></div></div><div class="mobile_data_item is-center">      <div class="mobile_data_link"><a href="/en/tags/"><div class="headline">Tags</div><div class="length_num">20</div></a></div></div></div><hr/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/en/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/en/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/en/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="javascript:void(0);"><i class="fa-fw fas fa-list"></i><span> Lists</span><i class="fas fa-chevron-down expand"></i></a><ul class="menus_item_child"><li><a class="site-page" href="/en/music/"><i class="fa-fw fas fa-music"></i><span> Music</span></a></li><li><a class="site-page" href="/en/movies/"><i class="fa-fw fas fa-video"></i><span> Movies</span></a></li><li><a class="site-page" href="/en/books/"><i class="fa-fw fas fa-book"></i><span> Books</span></a></li><li><a class="site-page" href="/en/bangumi/"><i class="fa-fw fas fa-film"></i><span> Anime</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/en/link/"><i class="fa-fw fas fa-link"></i><span> Friends</span></a></div><div class="menus_item"><a class="site-page" href="/en/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div></div></div></div><div id="body-wrap"><div id="sidebar"><i class="fas fa-arrow-right on" id="toggle-sidebar"></i><div class="sidebar-toc"><div class="sidebar-toc__title">Catalog</div><div class="sidebar-toc__progress"><span class="progress-notice">You've read</span><span class="progress-num">0</span><span class="progress-percentage">%</span><div class="sidebar-toc__progress-bar">     </div></div><div class="sidebar-toc__content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-WSL2-one-GPU"><span class="toc-number">1.</span> <span class="toc-text">1. WSL2 + one GPU</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-Install-WSL2"><span class="toc-number">1.1.</span> <span class="toc-text">1.1 Install WSL2</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-Install-the-graphics-driver"><span class="toc-number">1.2.</span> <span class="toc-text">1.2 Install the graphics driver</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-Update-Windows-11-to-the-latest-version"><span class="toc-number">1.3.</span> <span class="toc-text">1.3 Update Windows 11 to the latest version</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-4-Install-Miniconda-and-PyTorch"><span class="toc-number">1.4.</span> <span class="toc-text">1.4 Install Miniconda and PyTorch</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-WSL2-multiple-GPUs"><span class="toc-number">2.</span> <span class="toc-text">2. WSL2 + multiple GPUs</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-Install-CUDA-on-Linux"><span class="toc-number">3.</span> <span class="toc-text">3. Install CUDA on Linux</span></a></li></ol></div></div></div><header class="post-bg" id="page-header" style="background-image: url(https://img2.woyaogexing.com/2020/07/30/cd0326e40dd049e49e28fd958622947b!400x400.webp)"><nav id="nav"><span class="pull-left" id="blog_name"><a class="blog_title" id="site-name" href="/en/">damaoooo's blog</a></span><span class="pull-right menus"><a class="site-page language-switch" href="/2023/08/09/2023年，如何在wsl2上安装cuda搭建深度学习环境/" hreflang="zh-CN" lang="zh-CN">中文</a><div class="menus_items"><div class="menus_item"><a class="site-page" href="/en/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/en/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/en/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="javascript:void(0);"><i class="fa-fw fas fa-list"></i><span> Lists</span><i class="fas fa-chevron-down expand"></i></a><ul class="menus_item_child"><li><a class="site-page" href="/en/music/"><i class="fa-fw fas fa-music"></i><span> Music</span></a></li><li><a class="site-page" href="/en/movies/"><i class="fa-fw fas fa-video"></i><span> Movies</span></a></li><li><a class="site-page" href="/en/books/"><i class="fa-fw fas fa-book"></i><span> Books</span></a></li><li><a class="site-page" href="/en/bangumi/"><i class="fa-fw fas fa-film"></i><span> Anime</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/en/link/"><i class="fa-fw fas fa-link"></i><span> Friends</span></a></div><div class="menus_item"><a class="site-page" href="/en/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div></div><span class="toggle-menu close"><a class="site-page"><i class="fas fa-bars fa-fw"></i></a></span></span></nav><div id="post-info"><div id="post-title"><div class="posttitle">Installing CUDA for Deep Learning on WSL2/Linux in 2023</div></div><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">Created</span><time class="post-meta-date-created" datetime="2023-08-09T13:16:44.000Z" title="Created 2023-08-09 16:16:44">2023-08-09</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">Updated</span><time class="post-meta-date-updated" datetime="2023-08-09T18:16:57.788Z" title="Updated 2023-08-09 21:16:57">2023-08-09</time></span></div><div class="meta-secondline"> <span class="post-meta-separator">|</span><span class="post-meta-pv-cv"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">Post View:</span><span id="busuanzi_value_page_pv"></span></span></div></div></div></header><main class="layout_post" id="content-inner"><article id="post"><div class="post-content" id="article-container"><p>It is 2023: if you have sudo access, stop installing CUDA manually.</p>
+<blockquote>
+<p>A word of caution: WSL still has plenty of pitfalls. If you can use Linux, use Linux.</p>
+</blockquote>
+<h2 id="1-WSL2-one-GPU"><a href="#1-WSL2-one-GPU" class="headerlink" title="1. WSL2 + one GPU"></a>1. WSL2 + one GPU</h2><p>Prerequisites</p>
+<ul>
+<li>Windows 11</li>
+<li>NVIDIA GPU</li>
+<li>You will need to arrange your own internet access tools</li>
+</ul>
+<p>Assume we have a brand-new Windows computer and want to set up a deep learning environment in WSL.</p>
+<h3 id="1-1-Install-WSL2"><a href="#1-1-Install-WSL2" class="headerlink" title="1.1 Install WSL2"></a>1.1 Install WSL2</h3><p>Follow this guide: <a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/475462241">Installing WSL2 on Windows 11</a></p>
+<h3 id="1-2-Install-the-graphics-driver"><a href="#1-2-Install-the-graphics-driver" class="headerlink" title="1.2 Install the graphics driver"></a>1.2 Install the graphics driver</h3><p>Download the <code>Studio Driver</code> version. I tested it successfully; I have not tried the Game Ready driver.</p>
+<p><img src= "/en/img/loading.gif" data-lazy-src="https://s2.loli.net/2023/08/10/ShNr279kimU1vgw.png" alt="image-20230809201519122"></p>
+<h3 id="1-3-Update-Windows-11-to-the-latest-version"><a href="#1-3-Update-Windows-11-to-the-latest-version" class="headerlink" title="1.3 Update Windows 11 to the latest version"></a>1.3 Update Windows 11 to the latest version</h3><p>From a certain version of Windows 11 and PyTorch onward, <strong>WSL no longer requires manual installation of CUDA and cuDNN</strong>: it can use the host’s CUDA directly. Run <code>nvidia-smi</code> to check.</p>
+<p><img src= "/en/img/loading.gif" data-lazy-src="https://s2.loli.net/2023/08/10/9ptnocrCDGOluSa.png" alt="image-20230809202620595"></p>
+<h3 id="1-4-Install-Miniconda-and-PyTorch"><a href="#1-4-Install-Miniconda-and-PyTorch" class="headerlink" title="1.4 Install Miniconda and PyTorch"></a>1.4 Install Miniconda and PyTorch</h3><p>Conda can save you a lot of trouble.</p>
+<p>Download the Conda installer <a target="_blank" rel="noopener" href="https://docs.conda.io/en/latest/miniconda.html">here</a>. For WSL, choose Miniconda3 Linux 64-bit, or copy and paste these commands:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh</span><br><span class="line">chmod +x ./Miniconda3-latest-Linux-x86_64.sh</span><br><span class="line">bash ./Miniconda3-latest-Linux-x86_64.sh</span><br></pre></td></tr></table></figure>
+
+<p>Press Enter to read the installation agreement.</p>
+<p><img src= "/en/img/loading.gif" data-lazy-src="https://s2.loli.net/2023/08/10/HzGMAyolYXwC8OJ.png" alt="image-20230809202952552">At this point, press <code>q</code> to exit, then press Enter through the remaining prompts.</p>
+<p>Create a Conda environment, replacing <code>&lt;name&gt;</code> with your chosen name. I recommend Python 3.10 because the latest PyTorch does not support <code>torch.compile</code> on 3.11.</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">conda create -n &lt;name&gt; python=3.10</span><br><span class="line">conda actiate &lt;name&gt;</span><br><span class="line">conda install pytorch torchvision torchaudio pytorch-cuda=12.1 -c pytorch-nightly -c nvidia</span><br></pre></td></tr></table></figure>
+
+<p>Choose the corresponding pytorch-cuda version on the (PyTorch website)[<a target="_blank" rel="noopener" href="https://pytorch.org/get-started/locally/]">https://pytorch.org/get-started/locally/]</a>.</p>
+<p><img src= "/en/img/loading.gif" data-lazy-src="https://s2.loli.net/2023/08/10/B7EPvatY5fknFLA.png" alt="image-20230809203332815"></p>
+<p>After installation, verify it with Python:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python -c <span class="string">&quot;import torch; print(torch.cuda.is_available())&quot;</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="2-WSL2-multiple-GPUs"><a href="#2-WSL2-multiple-GPUs" class="headerlink" title="2. WSL2 + multiple GPUs"></a>2. WSL2 + multiple GPUs</h2><p>WSL handles a single GPU well, but multiple GPUs are more troublesome. You need to install NCCL, a distributed communication framework. Run the commands below. If your system is not Ubuntu 22.04 or 20.04, this article does not include the corresponding commands. You will need an NVIDIA developer account; go (here)[<a target="_blank" rel="noopener" href="https://developer.nvidia.com/nccl]">https://developer.nvidia.com/nccl]</a>, click Download NCCL, complete the survey, find your system, and copy and paste the commands provided.</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">Network Installer <span class="keyword">for</span> Ubuntu22.04</span><br><span class="line"></span><br><span class="line">$ wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.0-1_all.deb</span><br><span class="line">$ sudo dpkg -i cuda-keyring_1.0-1_all.deb</span><br><span class="line">$ sudo apt-get update</span><br><span class="line"></span><br><span class="line">Network Installer <span class="keyword">for</span> Ubuntu20.04</span><br><span class="line">$ wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2004/x86_64/cuda-keyring_1.0-1_all.deb</span><br><span class="line">$ sudo dpkg -i cuda-keyring_1.0-1_all.deb</span><br><span class="line">$ sudo apt-get update</span><br></pre></td></tr></table></figure>
+
+<p>After installation, reboot and open PyTorch. There is a <code>bug</code>: to use multiple GPUs, first call <code>torch.cuda.device_count()</code>, then use <code>torch.cuda.is_available()</code>.</p>
+<h2 id="3-Install-CUDA-on-Linux"><a href="#3-Install-CUDA-on-Linux" class="headerlink" title="3. Install CUDA on Linux"></a>3. Install CUDA on Linux</h2><p><strong>You no longer need to install cuDNN manually</strong>, because Conda handles it. Manual CUDA installation can produce all sorts of errors, so I recommend using a package manager.</p>
+<p>Find the CUDA version you need <a target="_blank" rel="noopener" href="https://developer.nvidia.com/cuda-toolkit-archive">here</a>. Here we simply use the latest version: click its number and select the options shown below.</p>
+<p><img src= "/en/img/loading.gif" data-lazy-src="https://s2.loli.net/2023/08/10/e6KFBrkMyaPum3E.png" alt="image-20230809205158644"></p>
+<p>I am demonstrating Ubuntu 22.04; for another version, choose the appropriate options. Then copy and paste the four commands shown to finish.</p>
+<blockquote>
+<p>For multiple GPUs, follow the WSL instructions above to install NCCL.</p>
+</blockquote>
+</div><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta">Author: </span><span class="post-copyright-info"><a href="mailto:undefined">damaoooo</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta">Link: </span><span class="post-copyright-info"><a href="http://yoursite.com/en/2023/08/09/2023%E5%B9%B4%EF%BC%8C%E5%A6%82%E4%BD%95%E5%9C%A8wsl2%E4%B8%8A%E5%AE%89%E8%A3%85cuda%E6%90%AD%E5%BB%BA%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E7%8E%AF%E5%A2%83/">http://yoursite.com/en/2023/08/09/2023%E5%B9%B4%EF%BC%8C%E5%A6%82%E4%BD%95%E5%9C%A8wsl2%E4%B8%8A%E5%AE%89%E8%A3%85cuda%E6%90%AD%E5%BB%BA%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E7%8E%AF%E5%A2%83/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta">Copyright Notice: </span><span class="post-copyright-info">All articles in this blog are licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> unless stating additionally.</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/en/tags/Linux/">Linux</a></div><div class="post_share"><div class="social-share" data-image="https://img2.woyaogexing.com/2020/07/30/cd0326e40dd049e49e28fd958622947b!400x400.webp" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/social-share.js/dist/css/share.min.css"><script src="https://cdn.jsdelivr.net/npm/social-share.js/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/en/2023/09/14/PythonPyTorch%20%E8%B0%83%E4%BC%98%E6%8C%87%E5%8D%97/"><img class="prev-cover" data-lazy-src="https://img2.woyaogexing.com/2020/07/30/a0dd019796df496f855d3ef3e511c8a5!400x400.webp" onerror="onerror=null;src='/en/img/404.jpg'"><div class="pagination-info"><div class="label">Previous Post</div><div class="prev_info">Python / PyTorch Performance Tuning Guide</div></div></a></div><div class="next-post pull-right"><a href="/en/2022/11/20/%E6%88%91%E6%98%AF%E5%90%A6%E5%BA%94%E8%AF%A5%E4%B9%B0MacBook%EF%BC%9FMacBook%E8%B4%AD%E4%B9%B0%E6%8C%87%E5%8C%97/"><img class="next-cover" data-lazy-src="https://w.wallhaven.cc/full/ox/wallhaven-ox83gp.jpg" onerror="onerror=null;src='/en/img/404.jpg'"><div class="pagination-info"><div class="label">Next Post</div><div class="next_info">Should I Buy a MacBook? A MacBook Buying Guide</div></div></a></div></nav><div class="relatedPosts"><div class="relatedPosts_headline"><i class="fas fa-thumbs-up fa-fw"></i><span> Related Articles</span></div><div class="relatedPosts_list"><div class="relatedPosts_item"><a href="/en/2022/07/24/编译并vscode可视化调试Linux 4.18内核/" title="Building Linux 4.18 and Debugging the Kernel in VS Code"><img class="relatedPosts_cover" data-lazy-src="https://w.wallhaven.cc/full/ox/wallhaven-ox83gp.jpg"><div class="relatedPosts_main is-center"><div class="relatedPosts_date"><i class="far fa-calendar-alt fa-fw"></i> 2022-07-24</div><div class="relatedPosts_title">Building Linux 4.18 and Debugging the Kernel in VS Code</div></div></a></div><div class="relatedPosts_item"><a href="/en/2023/09/25/配置Linux 的xrdp和VNC，让服务器支持GUI/" title="Configure xrdp and VNC for a Linux Server GUI"><img class="relatedPosts_cover" data-lazy-src="https://i.loli.net/2020/07/30/HAcfI3T9pYPWwxu.png"><div class="relatedPosts_main is-center"><div class="relatedPosts_date"><i class="far fa-calendar-alt fa-fw"></i> 2023-09-25</div><div class="relatedPosts_title">Configure xrdp and VNC for a Linux Server GUI</div></div></a></div></div></div></article></main><footer id="footer" style="background-image: url(https://img2.woyaogexing.com/2020/07/30/cd0326e40dd049e49e28fd958622947b!400x400.webp)" data-type="photo"><div id="footer-wrap"><div class="copyright">&copy;2019 - 2026 By damaoooo</div><div class="framework-info"><span>Framework </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>Theme </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div><div class="footer_custom_text">欢迎经常来康康~</div></div></footer></div><section id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="Read Mode"><i class="fas fa-book-open"></i></button><button id="font_plus" type="button" title="Increase Font Size"><i class="fas fa-plus"></i></button><button id="font_minus" type="button" title="Decrease Font Size"><i class="fas fa-minus"></i></button><button id="darkmode" type="button" title="Switch Between Light And Dark Mode"><i class="fas fa-adjust"></i></button></div><div id="rightside-config-show"><button id="rightside_config" type="button" title="Setting"><i class="fas fa-cog"></i></button><button class="close" id="mobile-toc-button" type="button" title="Table Of Contents"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="Back To Top"><i class="fas fa-arrow-up"></i></button></div></section><div><script src="https://cdn.jsdelivr.net/npm/jquery@latest/dist/jquery.min.js"></script><script src="/en/js/utils.js"></script><script src="/en/js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@latest/dist/jquery.fancybox.min.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module" defer></script><script src="https://cdn.jsdelivr.net/npm/vanilla-lazyload/dist/lazyload.iife.min.js" async></script><script src="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.js"></script><div class="js-pjax"><script>if (!window.MathJax) {
+  window.MathJax = {
+    loader: {
+      source: {
+        '[tex]/amsCd': '[tex]/amscd'
+      }
+    },
+    tex: {
+      inlineMath: [ ['$','$'], ["\\(","\\)"]],
+      tags: 'ams'
+    },
+    options: {
+      renderActions: {
+        findScript: [10, doc => {
+          for (const node of document.querySelectorAll('script[type^="math/tex"]')) {
+            const display = !!node.type.match(/; *mode=display/)
+            const math = new doc.options.MathItem(node.textContent, doc.inputJax[0], display)
+            const text = document.createTextNode('')
+            node.parentNode.replaceChild(text, node)
+            math.start = {node: text, delim: '', n: 0}
+            math.end = {node: text, delim: '', n: 0}
+            doc.math.push(math)
+          }
+        }, '']
+      }
+    }
+  }
+  
+  var script = document.createElement('script')
+  script.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js'
+  script.id = 'MathJax-script'
+  script.async = true
+  document.head.appendChild(script)
+} else {
+  MathJax.startup.document.state(0)
+  MathJax.texReset()
+  MathJax.typeset()
+}</script><script>if (document.getElementsByClassName('mermaid').length) {
+  if (window.mermaidJsLoad) mermaid.init()
+  else {
+    $.getScript('https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js', function () {
+      window.mermaidJsLoad = true
+      mermaid.initialize({
+        theme: 'default',
+      })
+      true && mermaid.init()
+    })
+  }
+}</script><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css"> <script src="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js"></script> <script src="https://cdn.jsdelivr.net/npm/meting@1.2.0/dist/Meting.min.js"></script>
+<div class="aplayer" data-id="497592050" data-server="netease" data-type="playlist" data-fixed="true" data-autoplay="false" data-order="random" data-volume="0.55" data-theme="#49b1f5" data-preload="auto" > </div><script id="canvas_nest" defer="defer" color="0,0,0" opacity="0.7" zIndex="-1" count="99" mobile="false" src="/en/js/third-party/canvas-nest.js"></script><script src="/en/js/third-party/activate-power-mode.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+document.body.addEventListener('input', POWERMODE);
+</script><script src="/en/js/third-party/click_heart.js" async="async"></script><script src="https://cdn.jsdelivr.net/npm/pjax/pjax.min.js"></script><script>var pjax = new Pjax({
+  elements: 'a:not([target="_blank"])',
+  selectors: [
+    'title',
+    'meta[name=description]',
+    '#config_change',
+    '#body-wrap',
+    '#rightside-config-hide',
+    '#rightside-config-show',
+    '.js-pjax'
+  ],
+  cacheBust: false,
+})
+
+document.addEventListener('pjax:complete', function () {
+  refreshFn()
+
+  $('script[data-pjax]').each(function () {
+    $(this).parent().append($(this).remove())
+  })
+
+  GLOBAL_CONFIG.islazyload && lazyLoadInstance.update()
+
+  typeof chatBtnFn === 'function' && chatBtnFn()
+  typeof panguInit === 'function' && panguInit()
+
+  if (typeof gtag === 'function') {
+    gtag('config', '', {'page_path': window.location.pathname});
+  }
+
+  typeof loadMeting === 'function' && document.getElementsByClassName('aplayer').length && loadMeting()
+
+})
+
+document.addEventListener('pjax:send', function () {
+  if (window.aplayers) {
+    for (let i = 0; i < window.aplayers.length; i++) {
+      if (!window.aplayers[i].options.fixed) {
+        window.aplayers[i].destroy()
+      }
+    }
+  }
+
+  typeof typed === 'object' && typed.destroy()
+
+  $(window).off('scroll')
+
+  //reset readmode
+  $('body').hasClass('read-mode') && $('body').removeClass('read-mode')
+
+  //reset font-size
+  $('body').css('font-size') !== originFontSize && $('body').css('font-size', parseFloat(originFontSize))
+})</script></div><script src="/en/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"debug":false,"model":{"jsonPath":"/en/live2dw/assets/assets/hijiki.model.json"},"display":{"position":"right","width":150,"height":300},"mobile":{"show":true},"react":{"opacity":0.7},"log":false});</script></body></html>
